@@ -1,6 +1,6 @@
 (function () {
   const DATA = window.LUGGAGE_DATA;
-  let currentMode = "raize_up";
+  let currentMode = "compact_mpv";
 
   let yaw = -0.58;
   let pitch = 0.42;
@@ -111,7 +111,7 @@
 
     const sc = DATA.scenarios[currentMode];
     const T = sc.trunk;
-    const baseScale = currentMode === "noah" || currentMode === "sienta" ? 1.68 : 2.00;
+    const baseScale = currentMode === "minivan" || currentMode === "compact_mpv" ? 1.66 : 1.98;
     const factor = Math.min(1.06, Math.max(0.68, cssW / 680));
     const scale = baseScale * factor;
     const cx = cssW * 0.48;
@@ -150,30 +150,19 @@
     const seatInk = isDark ? "#e2e8f0" : "#334155";
 
     const faces = [];
-    if (sc.seatFold) {
-      pushBoxFaces(
-        faces, ox, 0, oz - 12, T.w * 0.58, 68, 12, seatHex, 0.92, seatStroke, false,
-        "60% Seat (2 Pax)", null, seatInk, seatInk
-      );
-      pushBoxFaces(
-        faces, ox + T.w * 0.58, 0, oz - 62, T.w * 0.42, 8, 62, seatHex, 0.82, seatStroke, false,
-        "40% Folded", null, seatInk, seatInk
-      );
-    } else {
-      pushBoxFaces(
-        faces, ox, 0, oz - 12, T.w * 0.48, 68, 12, seatHex, 0.9, seatStroke, false,
-        "Rear Left", null, seatInk, seatInk
-      );
-      pushBoxFaces(
-        faces, ox + T.w * 0.52, 0, oz - 12, T.w * 0.48, 68, 12, seatHex, 0.9, seatStroke, false,
-        "Rear Right", null, seatInk, seatInk
-      );
-    }
+    pushBoxFaces(
+      faces, ox, 0, oz - 12, T.w * 0.48, 68, 12, seatHex, 0.9, seatStroke, false,
+      "2nd Row L", null, seatInk, seatInk
+    );
+    pushBoxFaces(
+      faces, ox + T.w * 0.52, 0, oz - 12, T.w * 0.48, 68, 12, seatHex, 0.9, seatStroke, false,
+      "2nd Row R", null, seatInk, seatInk
+    );
 
     sc.bags.forEach(function (b) {
       pushBoxFaces(
         faces, ox + b.x, b.y, oz + b.z, b.w, b.h, b.d, b.color,
-        b.overflow ? 0.80 : 0.95,
+        b.overflow ? 0.82 : 0.95,
         b.overflow ? "#fca5a5" : "rgba(255,255,255,0.45)",
         Boolean(b.overflow),
         b.name,
@@ -330,8 +319,7 @@
   function renderScenarioButtons() {
     const host = document.getElementById("scenarioList");
     if (!host) return;
-    const keys = ["raize_up", "raize_fold", "sienta", "rav4", "noah"];
-    host.innerHTML = keys.map(function (key) {
+    host.innerHTML = DATA.order.map(function (key) {
       const sc = DATA.scenarios[key];
       const active = key === currentMode ? " is-active" : "";
       const pillClass = sc.state === "fail" ? "alert" : "accent";
